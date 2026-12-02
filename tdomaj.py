@@ -1155,8 +1155,25 @@ class ApartmentPlanOCR:
                 data["warnings"].append("Sprzeczne wartości pola " + names[key] + " na stronach PDF — uzupełnij ręcznie.")
         return data
 
+    @staticmethod
+    def _normalize_rotation(pdf_bytes: bytes) -> bytes:
+        """NM8: rzuty zapisane jako strona pozioma z /Rotate 270. Współrzędne tekstu
+        są wtedy w układzie nieobróconym, a parser zakłada pionowy A4 —
+        wypalamy obrót w treść strony, żeby układ odpowiadał temu, co widać."""
+        with fitz.open(stream=pdf_bytes, filetype="pdf") as doc:
+            if not any(page.rotation for page in doc):
+                return pdf_bytes
+            for page in doc:
+                if page.rotation:
+                    page.remove_rotation()
+            return doc.tobytes()
+
     def process_pdf(self, pdf_file_obj: io.BytesIO, filename: str) -> Tuple[Dict[str, str], str]:
         self.last_warnings = []
+        try:
+            pdf_file_obj = io.BytesIO(self._normalize_rotation(pdf_file_obj.getvalue()))
+        except Exception:
+            pass
         text, page_count = self.extract_text_from_pdf(pdf_file_obj)
         if not text:
             self.last_warnings = ["Brak czytelnej warstwy tekstowej PDF. Potrzebny jest dokument tekstowy lub osobny OCR skanu."]
