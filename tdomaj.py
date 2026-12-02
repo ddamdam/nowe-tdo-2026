@@ -1272,7 +1272,7 @@ class ApartmentPlanOCR:
 
 st.set_page_config(layout="wide")
 st.title("OCR do ekstrakcji danych — format Excel ostateczny")
-st.caption("Wersja 2026-11-16 — poprawki po testach Kingi")
+st.caption("Wersja 2026-12-02 — obsługa obróconych stron (NM8)")
 st.write(
     "Wgraj pliki PDF. Program wypełni kolumny oznaczone jako **ocr**. "
     "Etap, strony świata, osiedle i miejscowość odczytuje z nagłówka PDF. "
