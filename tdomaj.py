@@ -49,52 +49,51 @@ EXCEL_COLUMNS: List[Dict] = [
     {"idx": 13, "source": "architekt", "section": "rozporzadzenie", "header": "Powierzchnia użytkowa adm. piętro (m2)"},
     {"idx": 14, "source": "architekt", "section": "rozporzadzenie", "header": "Powierzchnia użytkowa adm. piętro 2 (m2)"},
     {"idx": 15, "source": "ocr", "section": "rozporzadzenie", "header": "Powierzchnia użytkowa adm. suma (m2)"},
-    {"idx": 16, "source": "architekt", "section": "rozporzadzenie", "header": "Powierzchnia łącznie  (m2)"},
     # --- BILANS ZGODNIE Z USTAWĄ ---
-    {"idx": 17, "source": "ocr", "section": "ustawa", "header": "Powierzchnia użytkowa parter (m2)"},
-    {"idx": 18, "source": "ocr", "section": "ustawa", "header": "Powierzchnia użytkowa piętro (m2)"},
-    {"idx": 19, "source": "ocr", "section": "ustawa", "header": "Powierzchnia użytkowa piętro 2 (m2)"},
-    {"idx": 20, "source": "ocr", "section": "ustawa", "header": "Powierzchnia użytkowa suma (m2)"},
+    {"idx": 16, "source": "ocr", "section": "ustawa", "header": "Powierzchnia użytkowa parter (m2)"},
+    {"idx": 17, "source": "ocr", "section": "ustawa", "header": "Powierzchnia użytkowa piętro (m2)"},
+    {"idx": 18, "source": "ocr", "section": "ustawa", "header": "Powierzchnia użytkowa piętro 2 (m2)"},
+    {"idx": 19, "source": "ocr", "section": "ustawa", "header": "Powierzchnia użytkowa suma (m2)"},
     # --- DANE Z ZAŁĄCZNIKÓW TECHNICZNYCH ---
-    {"idx": 21, "source": "ocr", "section": "zalaczniki", "header": "Powierzchnia ogródek (m2)"},
-    {"idx": 22, "source": "ocr", "section": "zalaczniki", "header": "Ilość pokoi"},
-    {"idx": 23, "source": "ocr", "section": "zalaczniki", "header": "Garderoba(0 brak, 1 jest)"},
-    {"idx": 24, "source": "ocr", "section": "zalaczniki", "header": "Kuchnia (0 brak, 1 jest)"},
-    {"idx": 25, "source": "ocr", "section": "zalaczniki", "header": "Aneks kuchenny (0 brak, 1 jest)"},
-    {"idx": 26, "source": "ocr", "section": "zalaczniki", "header": "Okno w kuchni lub aneksie (0 brak, 1 jest)"},
-    {"idx": 27, "source": "ocr", "section": "zalaczniki", "header": "Schowek (0 brak, 1 jest)"},
-    {"idx": 28, "source": "ocr", "section": "zalaczniki", "header": "Spiżarnia (0 brak, 1 jest)"},
-    {"idx": 29, "source": "ocr", "section": "zalaczniki", "header": "Pom. Gosp. (0 brak, 1 jest)"},
-    {"idx": 30, "source": "ocr", "section": "zalaczniki", "header": "Lokal połączony z garażem (0 brak, 1 jest)"},
-    {"idx": 31, "source": "ocr", "section": "zalaczniki", "header": "Druga łazienka z prysznicem (0 brak, 1 jest)"},
-    {"idx": 32, "source": "ocr", "section": "zalaczniki", "header": "Gabinet (0 brak, 1 jest)"},
-    {"idx": 33, "source": "ocr", "section": "zalaczniki", "header": "Balkon (m2)"},
-    {"idx": 34, "source": "ocr", "section": "zalaczniki", "header": "Loggia (m2)"},
-    {"idx": 35, "source": "ocr", "section": "zalaczniki", "header": "Taras (m2)"},
-    {"idx": 36, "source": "marketing", "section": "zalaczniki", "header": "Oznaczenie miejsca postojowego na terenie/w garażu"},
-    {"idx": 37, "source": "marketing", "section": "zalaczniki", "header": "Oznaczenie dodatkowego miejsca postojowego"},
-    {"idx": 38, "source": "marketing", "section": "zalaczniki", "header": "Oznaczenie terenu do wyłącznego korzystania"},
-    {"idx": 39, "source": "ocr", "section": "zalaczniki", "header": "Wysokość parteru (m)"},
-    {"idx": 40, "source": "ocr", "section": "zalaczniki", "header": "Wysokość piętra (m)"},
-    {"idx": 41, "source": "ocr", "section": "zalaczniki", "header": "Wysokość piętra 2 (m)"},
+    {"idx": 20, "source": "ocr", "section": "zalaczniki", "header": "Powierzchnia ogródek (m2)"},
+    {"idx": 21, "source": "ocr", "section": "zalaczniki", "header": "Ilość pokoi"},
+    {"idx": 22, "source": "ocr", "section": "zalaczniki", "header": "Garderoba(0 brak, 1 jest)"},
+    {"idx": 23, "source": "ocr", "section": "zalaczniki", "header": "Kuchnia (0 brak, 1 jest)"},
+    {"idx": 24, "source": "ocr", "section": "zalaczniki", "header": "Aneks kuchenny (0 brak, 1 jest)"},
+    {"idx": 25, "source": "ocr", "section": "zalaczniki", "header": "Okno w kuchni lub aneksie (0 brak, 1 jest)"},
+    {"idx": 26, "source": "ocr", "section": "zalaczniki", "header": "Schowek (0 brak, 1 jest)"},
+    {"idx": 27, "source": "ocr", "section": "zalaczniki", "header": "Spiżarnia (0 brak, 1 jest)"},
+    {"idx": 28, "source": "ocr", "section": "zalaczniki", "header": "Pom. Gosp. (0 brak, 1 jest)"},
+    {"idx": 29, "source": "ocr", "section": "zalaczniki", "header": "Lokal połączony z garażem (0 brak, 1 jest)"},
+    {"idx": 30, "source": "ocr", "section": "zalaczniki", "header": "Druga łazienka z prysznicem (0 brak, 1 jest)"},
+    {"idx": 31, "source": "ocr", "section": "zalaczniki", "header": "Gabinet (0 brak, 1 jest)"},
+    {"idx": 32, "source": "ocr", "section": "zalaczniki", "header": "Balkon (m2)"},
+    {"idx": 33, "source": "ocr", "section": "zalaczniki", "header": "Loggia (m2)"},
+    {"idx": 34, "source": "ocr", "section": "zalaczniki", "header": "Taras (m2)"},
+    {"idx": 35, "source": "marketing", "section": "zalaczniki", "header": "Oznaczenie miejsca postojowego na terenie/w garażu"},
+    {"idx": 36, "source": "marketing", "section": "zalaczniki", "header": "Oznaczenie dodatkowego miejsca postojowego"},
+    {"idx": 37, "source": "marketing", "section": "zalaczniki", "header": "Oznaczenie terenu do wyłącznego korzystania"},
+    {"idx": 38, "source": "ocr", "section": "zalaczniki", "header": "Wysokość parteru (m)"},
+    {"idx": 39, "source": "ocr", "section": "zalaczniki", "header": "Wysokość piętra (m)"},
+    {"idx": 40, "source": "ocr", "section": "zalaczniki", "header": "Wysokość piętra 2 (m)"},
     # --- MARKETING (na końcu) ---
-    {"idx": 42, "source": "ocr", "section": "marketing", "header": "OSIEDLE"},
-    {"idx": 43, "source": "ocr", "section": "marketing", "header": "Miasto/Miejscowość"},
-    {"idx": 44, "source": "marketing", "section": "marketing", "header": "Dzielnica"},
-    {"idx": 45, "source": "marketing", "section": "marketing", "header": "OPIS LOKALU"},
-    {"idx": 46, "source": "marketing", "section": "marketing", "header": "URL"},
-    {"idx": 47, "source": "marketing", "section": "marketing", "header": "GARAŻ 1"},
-    {"idx": 48, "source": "marketing", "section": "marketing", "header": "CENA GARAŻU 1"},
-    {"idx": 49, "source": "marketing", "section": "marketing", "header": "GARAŻ 2"},
-    {"idx": 50, "source": "marketing", "section": "marketing", "header": "CENA GARAŻU 2"},
-    {"idx": 51, "source": "marketing", "section": "marketing", "header": "MIEJSCE POSTOJOWE 1"},
-    {"idx": 52, "source": "marketing", "section": "marketing", "header": "CENA MP 1"},
-    {"idx": 53, "source": "marketing", "section": "marketing", "header": "MIEJSCE POSTOJOWE 2"},
-    {"idx": 54, "source": "marketing", "section": "marketing", "header": "CENA MP 2"},
-    {"idx": 55, "source": "marketing", "section": "marketing", "header": "NAROŻNY"},
-    {"idx": 56, "source": "marketing", "section": "marketing", "header": "CENA"},
-    {"idx": 57, "source": "marketing", "section": "marketing", "header": "CENA M2"},
-    {"idx": 58, "source": "marketing", "section": "marketing", "header": "FEATURES"},
+    {"idx": 41, "source": "ocr", "section": "marketing", "header": "OSIEDLE"},
+    {"idx": 42, "source": "ocr", "section": "marketing", "header": "Miasto/Miejscowość"},
+    {"idx": 43, "source": "marketing", "section": "marketing", "header": "Dzielnica"},
+    {"idx": 44, "source": "marketing", "section": "marketing", "header": "OPIS LOKALU"},
+    {"idx": 45, "source": "marketing", "section": "marketing", "header": "URL"},
+    {"idx": 46, "source": "marketing", "section": "marketing", "header": "GARAŻ 1"},
+    {"idx": 47, "source": "marketing", "section": "marketing", "header": "CENA GARAŻU 1"},
+    {"idx": 48, "source": "marketing", "section": "marketing", "header": "GARAŻ 2"},
+    {"idx": 49, "source": "marketing", "section": "marketing", "header": "CENA GARAŻU 2"},
+    {"idx": 50, "source": "marketing", "section": "marketing", "header": "MIEJSCE POSTOJOWE 1"},
+    {"idx": 51, "source": "marketing", "section": "marketing", "header": "CENA MP 1"},
+    {"idx": 52, "source": "marketing", "section": "marketing", "header": "MIEJSCE POSTOJOWE 2"},
+    {"idx": 53, "source": "marketing", "section": "marketing", "header": "CENA MP 2"},
+    {"idx": 54, "source": "marketing", "section": "marketing", "header": "NAROŻNY"},
+    {"idx": 55, "source": "marketing", "section": "marketing", "header": "CENA"},
+    {"idx": 56, "source": "marketing", "section": "marketing", "header": "CENA M2"},
+    {"idx": 57, "source": "marketing", "section": "marketing", "header": "FEATURES"},
 ]
 
 # Fonty Lato w części załączników (np. Arkady Walendów) mają zepsute ToUnicode —
@@ -1272,7 +1271,8 @@ class ApartmentPlanOCR:
 
 st.set_page_config(layout="wide")
 st.title("OCR do ekstrakcji danych — format Excel ostateczny")
-st.caption("Wersja 2026-12-02 — obsługa obróconych stron (NM8)")
+# Przy każdej zmianie aplikacji zaktualizuj datę wersji i opis widoczny poniżej.
+st.caption("Wersja 2026-12-08 — usunięto kolumnę „Powierzchnia łącznie (m2)” z podglądu i eksportu do Excela")
 st.write(
     "Wgraj pliki PDF. Program wypełni kolumny oznaczone jako **ocr**. "
     "Etap, strony świata, osiedle i miejscowość odczytuje z nagłówka PDF. "
@@ -1282,9 +1282,6 @@ st.write(
 with st.expander("Zasady przygotowania danych"):
     st.write('Pomieszczenie z samą toaletą nazywaj w PDF „WC”, a nie „łazienka”. '
              'Program zlicza nazwy łazienek, ale nie rozpoznaje wyposażenia ani prysznica.')
-    st.write('„Powierzchnia łącznie (m2)” w bilansie wg rozporządzenia: '
-             'powierzchnia użytkowa administracyjna + powierzchnia pod schodami (dla GW). '
-             'Pole pozostaje do ręcznego uzupełnienia.')
 
 ocr = ApartmentPlanOCR()
 
