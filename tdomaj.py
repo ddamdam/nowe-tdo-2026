@@ -610,22 +610,11 @@ class ApartmentPlanOCR:
         return None, None
 
     def extract_apartment_code_from_text(self, text: str) -> Optional[str]:
-        """Kod lokalu z bloku 'Oznaczenie lokalu:' (np. 5A), nie z adresu biura."""
-        for block in re.split(r"Oznaczenie lokalu:", text, flags=re.IGNORECASE)[1:]:
-            match = re.search(
-                r"(?<![\w/-])(\d+[A-Z])\s*(?:\n|ok\.|,|\s|$)",
-                block,
-                re.IGNORECASE,
-            )
-            if match:
-                return match.group(1).upper()
-        matches = re.findall(
-            r"Oznaczenie lokalu[:\s]+([\w\d/.-]+)", text, re.IGNORECASE
+        match = re.search(
+            r"Oznaczenie lokalu\s*:[ \t]*(?:\r?\n[ \t]*)?(\d+[A-Za-z]?)(?=\s|$)",
+            text, re.IGNORECASE,
         )
-        for match in matches:
-            if re.fullmatch(r"\d+[A-Za-z]", match.strip()):
-                return match.strip().upper()
-        return None
+        return match.group(1).upper() if match else None
 
     def extract_typ_name_from_filename(self, filename: str) -> str:
         match = re.search(r"[_\-]typ[_\-]([^.]+?)(?:\.pdf)?$", filename, re.IGNORECASE)
@@ -661,8 +650,11 @@ class ApartmentPlanOCR:
         return "0"
 
     def extract_building_number_from_text(self, text: str, apartment_code: Optional[str]) -> Optional[str]:
+        explicit = re.search(r"\b(?:nr|numer|oznaczenie)\s+budynku[ \t]*:[ \t]*(?:\r?\n[ \t]*)?([A-Za-z0-9]+(?:[-/][A-Za-z0-9]+)*)(?=\s|$)", text, re.IGNORECASE)
+        if explicit and any(ch.isdigit() for ch in explicit[1]):
+            return explicit[1].upper()
         if apartment_code:
-            match = re.search(r"^(\d+)", apartment_code)
+            match = re.fullmatch(r"(\d+)[A-Za-z]", apartment_code)
             if match:
                 return match.group(1)
         return None
@@ -943,7 +935,7 @@ class ApartmentPlanOCR:
                         parts.append(" ")
                     parts.append(value)
                     end_x = span["bbox"][2]
-                value = "".join(parts).strip()
+                value = "".join(parts).replace("\u00a0", " ").strip()
                 if value:
                     lines.append({
                         "text": value, "bbox": line["bbox"],
@@ -1038,7 +1030,7 @@ class ApartmentPlanOCR:
                     if re.match(r"Oznaczenie lokalu\s*:", label, re.IGNORECASE):
                         value = re.sub(r"^Oznaczenie lokalu\s*:\s*", "", label, flags=re.IGNORECASE)
                         value = value or self._value_beside(line, header)
-                        if re.fullmatch(r"\d+[A-Za-z]", value):
+                        if re.fullmatch(r"\d+[A-Za-z]?", value):
                             data["fields"]["apartment"] = value.upper()
                     floor = self._floor_number(label)
                     if floor is not None:
@@ -1054,9 +1046,11 @@ class ApartmentPlanOCR:
                                 if previous and previous != value:
                                     data["warnings"].append("Różne wartości w nagłówkach: " + label)
                                 data["fields"][key] = value
-                    if re.fullmatch(r"Typ\s*:?", label, re.IGNORECASE):
-                        value = self._value_beside(line, header).replace("ĺ", ".")
-                        if re.fullmatch(r"[\w./-]+", value):
+                    type_label = re.fullmatch(r"Typ(?:\s*:\s*|\s+)?(.*)", label, re.IGNORECASE)
+                    if type_label and re.match(r"^Typ\b", label, re.IGNORECASE):
+                        value = (type_label[1].strip() or self._value_beside(line, header)).replace("ĺ", ".")
+                        value = value.replace("’", "'").replace("′", "'")
+                        if re.fullmatch(r"[\w./-]+'?", value):
                             data["fields"]["type"] = value
 
                 # In these templates the current floor label is blue; other floors
@@ -1084,6 +1078,35 @@ class ApartmentPlanOCR:
                     ):
                         idx, name, area = match.groups()
                         rows.append((idx, name.strip(), float(area.replace(",", "."))))
+                    # On some CAD sheets a value sits slightly above its table row.
+                    # Recover the areas printed directly beside room names on the plan.
+                    plan_clip = fitz.Rect(0, page.rect.height * 0.18, page.rect.width, table_start - 2)
+                    plan_text = self._decode_broken_digits(page.get_text("text", clip=plan_clip, sort=True))
+                    voids = re.findall(r"(?mi)^\s*otw[oó]r\s+w\s+stropie\s+(\d+[,.]\d+)", table_text)
+                    void_area = sum(float(raw.replace(",", ".")) for raw in voids)
+                    plan_rows = {}
+                    labels_on_plan = list(re.finditer(
+                        r"(?mi)(?<!\S)([0-3]\.\d{1,2})[ \t]+([^\W\d_][^\d\n]*?)[ \t]*$", plan_text,
+                    ))
+                    for pos, room in enumerate(labels_on_plan):
+                        end = labels_on_plan[pos + 1].start() if pos + 1 < len(labels_on_plan) else len(plan_text)
+                        nearby = "\n".join(plan_text[room.end():end].splitlines()[:12])
+                        areas = re.findall(r"(?<![\d,.])(\d+[,.]\d+)[ \t]*m[²2]\b", nearby)
+                        if len(areas) == 1:
+                            idx, name = room.groups()
+                            plan_rows[idx] = (idx, name.strip(), float(areas[0].replace(",", ".")))
+                    plan_floors = {int(idx.split(".")[0]) for idx in plan_rows}
+                    if len(plan_floors) == 1:
+                        plan_floor = next(iter(plan_floors))
+                        expected = self._to_float(data["floors"].get(plan_floor))
+                        table_ids = {row[0] for row in rows}
+                        if (expected is not None and table_ids <= plan_rows.keys()
+                                and abs(sum(row[2] for row in plan_rows.values()) + void_area - expected) < 0.02):
+                            rows = list(plan_rows.values())
+                            current_floor = plan_floor
+                            page_floors.add(plan_floor)
+                            if data["main_floor"] is None or plan_floor < data["main_floor"]:
+                                data["main_floor"] = plan_floor
                     if current_floor is None and rows:
                         counts = {}
                         for idx, _, _ in rows:
@@ -1106,7 +1129,6 @@ class ApartmentPlanOCR:
                         table_total += area
                     # DNW: entrance hall on ground floor and the remaining apartment
                     # on floor 1 share one sheet. Voids belong to the sheet's floor.
-                    voids = re.findall(r"(?mi)^\s*otw[oó]r\s+w\s+stropie\s+(\d+[,.]\d+)", table_text)
                     if current_floor is not None:
                         for raw in voids:
                             area = float(raw.replace(",", "."))
@@ -1115,9 +1137,10 @@ class ApartmentPlanOCR:
 
                 # Ignore section diagrams in the left margin and the room schedule.
                 heights = []
+                plan_heights = set()
                 for line in lines:
                     x0, y0, x1, y1 = line["bbox"]
-                    if x0 < page.rect.width * 0.35 or y0 < page.rect.height * 0.18 or y0 >= table_start:
+                    if y0 < page.rect.height * 0.18 or y0 >= table_start:
                         continue
                     match = re.fullmatch(r"H\s*=\s*(\d+(?:[.,]\d+)?)\s*(cm|m)?", line["text"], re.IGNORECASE)
                     if match:
@@ -1125,7 +1148,12 @@ class ApartmentPlanOCR:
                         if match.group(2) != "m":
                             value /= 100
                         if 1 <= value <= 5:
-                            heights.append((line["size"], value))
+                            if x0 >= page.rect.width * 0.35:
+                                heights.append((line["size"], value))
+                            elif is_plan and line["text"].startswith("H"):
+                                plan_heights.add(value)
+                if not heights and len(plan_heights) == 1:
+                    heights.append((0, next(iter(plan_heights))))
                 if heights and current_floor is not None:
                     largest = max(s for s, _ in heights)
                     values = {v for s, v in heights if abs(s - largest) < 0.1}
@@ -1181,7 +1209,7 @@ class ApartmentPlanOCR:
         self.last_warnings.extend(layout["warnings"])
         building, file_apartment = self.extract_info_from_filename(filename)
         fields, floors = layout["fields"], layout["floors"]
-        apartment = fields.get("apartment") or file_apartment or self.extract_apartment_code_from_text(text)
+        apartment = fields.get("apartment") or self.extract_apartment_code_from_text(text) or file_apartment
         if fields.get("apartment") and file_apartment and fields["apartment"] != file_apartment:
             self.last_warnings.append("Numer lokalu w nazwie pliku różni się od nagłówka — użyto numeru z dokumentu.")
         building = self.extract_building_number_from_text(text, apartment)
@@ -1272,7 +1300,7 @@ class ApartmentPlanOCR:
 st.set_page_config(layout="wide")
 st.title("OCR do ekstrakcji danych — format Excel ostateczny")
 # Przy każdej zmianie aplikacji zaktualizuj datę wersji i opis widoczny poniżej.
-st.caption("Wersja 2026-12-08 — usunięto kolumnę „Powierzchnia łącznie (m2)” z podglądu i eksportu do Excela")
+st.caption("Wersja 2026-12-08.2 — odczyt numerów lokali, typów i rzutów kondygnacji")
 st.write(
     "Wgraj pliki PDF. Program wypełni kolumny oznaczone jako **ocr**. "
     "Etap, strony świata, osiedle i miejscowość odczytuje z nagłówka PDF. "
