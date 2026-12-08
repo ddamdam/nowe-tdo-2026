@@ -1271,7 +1271,8 @@ class ApartmentPlanOCR:
 
 st.set_page_config(layout="wide")
 st.title("OCR do ekstrakcji danych — format Excel ostateczny")
-st.caption("Wersja 2026-12-02 — obsługa obróconych stron (NM8)")
+# Przy każdej zmianie aplikacji zaktualizuj datę wersji i opis widoczny poniżej.
+st.caption("Wersja 2026-12-08 — usunięto kolumnę „Powierzchnia łącznie (m2)” z podglądu i eksportu do Excela")
 st.write(
     "Wgraj pliki PDF. Program wypełni kolumny oznaczone jako **ocr**. "
     "Etap, strony świata, osiedle i miejscowość odczytuje z nagłówka PDF. "
