@@ -952,6 +952,30 @@ class ApartmentPlanOCR:
                     })
         return lines
 
+    def _type_beside(self, label: Dict, lines: List[Dict]) -> str:
+        # Keep the source glyph, including a prime drawn as a separate text run.
+        marks = "'’‘′ʼ"
+        value = self._value_beside(label, lines)
+        if not value:
+            return ""
+        if value[-1] not in marks:
+            nearby = [s for s in lines if s["text"] == value
+                      and s["bbox"][0] >= label["bbox"][2] - 0.5
+                      and abs(s["bbox"][1] - label["bbox"][1]) <= label["size"]]
+            if nearby:
+                x, y = label["bbox"][:2]
+                base = min(nearby, key=lambda s: (abs(s["bbox"][0] - x), abs(s["bbox"][1] - y)))
+                _, top, right, bottom = base["bbox"]
+                for mark in lines:
+                    left, mark_top, _, mark_bottom = mark["bbox"]
+                    if (len(mark["text"]) == 1 and mark["text"] in marks
+                            and -1 <= left - right <= base["size"] * 0.5
+                            and mark_bottom >= top - 1 and mark_top <= bottom):
+                        value += mark["text"]
+                        break
+        value = re.sub(rf"\s+([{marks}])$", r"\1", value.replace("ĺ", "."))
+        return value if re.fullmatch(rf"[\w./-]+[{marks}]?", value) else ""
+
     @staticmethod
     def _value_beside(label: Dict, lines: List[Dict]) -> str:
         x0, y0, x1, y1 = label["bbox"]
@@ -1055,8 +1079,8 @@ class ApartmentPlanOCR:
                                     data["warnings"].append("Różne wartości w nagłówkach: " + label)
                                 data["fields"][key] = value
                     if re.fullmatch(r"Typ\s*:?", label, re.IGNORECASE):
-                        value = self._value_beside(line, header).replace("ĺ", ".")
-                        if re.fullmatch(r"[\w./-]+", value):
+                        value = self._type_beside(line, header)
+                        if value:
                             data["fields"]["type"] = value
 
                 # In these templates the current floor label is blue; other floors
